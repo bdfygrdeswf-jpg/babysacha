@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дневник Саши — для Екатерины</title>
+<style>
+:root{--bg:#f4f7fc;--card:#ffffff;--text:#233044;--muted:#6b7a90;--accent:#5b8def;--accent2:#ff8a73;--border:#dfe6f0;--soft:#eef3fb;--good:#3fae6a;--warn:#e0a23c;--bad:#e05a5a;}
+@media(prefers-color-scheme:dark){:root{--bg:#171a21;--card:#232833;--text:#e6ecf5;--muted:#93a1b5;--accent:#7aa7ff;--accent2:#ff9d86;--border:#333b49;--soft:#2a3140;--good:#5ec98c;--warn:#eab863;--bad:#ef7c7c;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"PT Sans",Arial,sans-serif;font-size:17px;line-height:1.45}
+header{background:var(--accent);color:#fff;padding:14px 16px 10px}
+header h1{margin:0;font-size:22px;font-weight:700}
+header .sub{opacity:.92;font-size:14px;margin-top:2px}
+nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:5}
+nav button{padding:11px 14px;white-space:nowrap;border:none;background:none;color:var(--muted);font:inherit;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+main{max-width:640px;margin:0 auto;padding:14px 12px 80px}
+section.tab{display:none}
+section.tab.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{padding:11px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:6px 10px;font-size:14px;border-radius:9px}
+.big{flex:1 1 30%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;font-size:15px;background:var(--card);border:1px solid var(--border);border-radius:14px;cursor:pointer;transition:transform .12s}
+.big:active{transform:scale(.95)}
+.big .ic{font-size:26px}
+h2{font-size:20px;margin:16px 0 6px}
+h3{font-size:17px;margin:12px 0 6px}
+label{font-size:14px;color:var(--muted);display:block;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--soft);border-radius:20px;padding:5px 12px;font-size:14px}
+.entry{display:flex;align-items:flex-start;gap:8px;padding:9px 2px;border-bottom:1px dashed var(--border)}
+.entry:last-child{border-bottom:none}
+.entry .txt{flex:1}
+.entry .t{color:var(--muted);font-size:13px;min-width:44px}
+.entry .act{display:flex;gap:6px}
+.muted{color:var(--muted);font-size:14px}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.note.warn{background:#fdf1dc;color:#7a5210}
+@media(prefers-color-scheme:dark){.note.warn{background:#3a2f17;color:#eab863}}
+.note.bad{background:#fde7e7;color:#8a2626}
+@media(prefers-color-scheme:dark){.note.bad{background:#3a1c1c;color:#ef9c9c}}
+.chart{display:flex;align-items:flex-end;gap:6px;height:130px;padding:6px 2px;border-bottom:2px solid var(--border)}
+.ccol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cbar{width:70%;border-radius:6px 6px 0 0;min-height:3px;transition:height .3s}
+.cval{font-size:11px;color:var(--muted);margin-bottom:2px}
+.clabels{display:flex;gap:6px;padding:4px 2px}
+.clabels div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.moodbar{display:flex;border-radius:6px 6px 0 0;overflow:hidden;width:70%;height:100%;align-self:flex-end}
+.moodseg{width:100%}
+.smiley{font-size:30px;padding:6px;cursor:pointer;border-radius:12px;border:2px solid transparent;display:inline-block}
+.smiley.sel{border-color:var(--accent);background:var(--soft)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;white-space:nowrap}
+th{background:var(--soft)}
+.vac{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border)}
+.vac.hl{background:#fdf1dc;border-radius:10px;padding:8px}
+@media(prefers-color-scheme:dark){.vac.hl{background:#3a2f17}}
+.vac input{width:20px;height:20px}
+.tabs-mini{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pill{padding:7px 13px;border-radius:20px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:14px;font-family:inherit}
+.pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.game{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin:10px 0}
+.game b{color:var(--accent)}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding:18px}
+#snack{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
+#snack.show{opacity:1}
+details{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 2px}
+.checkline{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Дневник малыша</h1>
+  <div class="sub" id="childInfo">для Екатерины</div>
+</header>
+<nav id="nav">
+  <button data-tab="day" class="active">📝 День</button>
+  <button data-tab="stats">📊 Статистика</button>
+  <button data-tab="routine">⏰ Распорядок</button>
+  <button data-tab="health">🩺 Здоровье</button>
+  <button data-tab="tips">💡 Советы</button>
+  <button data-tab="recipes">🍽 Рецепты</button>
+  <button data-tab="clothing">🧥 Одежда</button>
+  <button data-tab="games">🧸 Игры</button>
+  <button data-tab="settings">⚙️ Настройки</button>
+</nav>
+<main>
+
+<!-- ============ ДЕНЬ ============ -->
+<section class="tab active" id="tab-day">
+  <div class="row" style="align-items:center;justify-content:space-between">
+    <button class="btn small" onclick="shiftDay(-1)">←</button>
+    <b id="dayTitle"></b>
+    <button class="btn small" id="nextDayBtn" onclick="shiftDay(1)">→</button>
+  </div>
+  <div id="sleepBanner" class="note hidden" style="margin-top:10px">😴 Саша спит уже <b id="sleepElapsed"></b> — <button class="btn small" onclick="endSleep()">Проснулся</button></div>
+  <div id="lastFeed" class="muted" style="margin:8px 2px"></div>
+
+  <div class="row">
+    <div class="big" onclick="openForm('feeding')"><span class="ic">🍼</span>Кормление</div>
+    <div class="big" onclick="openForm('sleep')"><span class="ic">🌙</span>Сон</div>
+    <div class="big" onclick="openForm('diaper')"><span class="ic">🧷</span>Подгузник</div>
+    <div class="big" onclick="openForm('walk')"><span class="ic">🚶</span>Прогулка</div>
+    <div class="big" onclick="openForm('bath')"><span class="ic">🛁</span>Купание</div>
+    <div class="big" onclick="openForm('med')"><span class="ic">💊</span>Лекарство</div>
+    <div class="big" onclick="openForm('mood')"><span class="ic">😊</span>Настроение</div>
+    <div class="big" onclick="openForm('note')"><span class="ic">✏️</span>Заметка</div>
+  </div>
+
+  <div id="formArea"></div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Итоги дня</h3>
+    <div class="chips" id="dayChips"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Лента дня</h3>
+    <div id="entries"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">😮 Зубы и скачки роста — почему меняется настроение</h3>
+    <details><summary>Прорезывание зубов</summary>
+      <p>В этом возрасте часто режутся клыки и вторые моляры — это самое болезненное из прорезываний. Признаки: обильная слюна, тянет всё грызть, капризы, хуже сон, дёсны набухшие и красные, температура может подняться до 37,3–37,5 (но не выше).</p>
+      <p>Чем помочь: прорезыватель (можно охладить в холодильнике, но не в морозилке), массаж дёсен чистым пальцем или силиконовой напальчником, частое прикладывание к груди/объятия, слюну с подбородка промакивать мягкой салфеткой.</p>
+      <p class="muted">Обезболивающий гель — только по согласованию с педиатром. Если температура выше 38, диарея, отказ от еды больше суток — это скорее не зубы, покажите ребёнка врачу.</p>
+    </details>
+    <details><summary>Скачки роста</summary>
+      <p>В 1,5–2 года скачки развития обычно приходятся примерно на 18, 21 и 24 месяца. Ребёнок может стать плаксивым, хуже есть и спать, цепляться за маму — это нормальный этап, мозг «перепрошивается».</p>
+      <p>Что делать: больше спокойного контакта и объятий, не менять режим резко, не требовать многого от капризного дня, дать больше самостоятельности в безопасных мелочах («сам закрывает коробку», «сам несёт ложку»). Скачок обычно проходит за 1–2 недели.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ СТАТИСТИКА ============ -->
+<section class="tab" id="tab-stats">
+  <div class="row" style="align-items:center;justify-content:space-between">
+    <button class="btn small" onclick="shiftWeek(-1)">← неделя</button>
+    <b id="weekTitle"></b>
+    <button class="btn small" id="nextWeekBtn" onclick="shiftWeek(1)">неделя →</button>
+  </div>
+  <div id="stoolWarn"></div>
+
+  <div class="card"><h3 style="margin-top:0">🌙 Сон, часов в сутки</h3><div class="chart" id="chartSleep"></div><div class="clabels" id="labSleep"></div></div>
+  <div class="card"><h3 style="margin-top:0">🍼 Кормления в день</h3><div class="chart" id="chartFeed"></div><div class="clabels" id="labFeed"></div></div>
+  <div class="card"><h3 style="margin-top:0">💧 Пописы в день</h3><div class="chart" id="chartPee"></div><div class="clabels" id="labPee"></div></div>
+  <div class="card"><h3 style="margin-top:0">💩 Стул в день</h3><div class="chart" id="chartPoop"></div><div class="clabels" id="labPoop"></div></div>
+  <div class="card"><h3 style="margin-top:0">😊 Настроение по дням</h3><div class="chart" id="chartMood"></div><div class="clabels" id="labMood"></div><div id="moodSummary" class="muted" style="margin-top:8px"></div></div>
+  <div class="card"><h3 style="margin-top:0">🚶 Прогулки, минут в день</h3><div class="chart" id="chartWalk"></div><div class="clabels" id="labWalk"></div></div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Итоги недели</h3>
+    <div class="chips" id="weekChips"></div>
+    <h3>По дням</h3>
+    <div class="tablewrap"><table id="weekTable"></table></div>
+  </div>
+</section>
+
+<!-- ============ РАСПОРЯДОК ============ -->
+<section class="tab" id="tab-routine">
+  <h2 style="margin-top:0">⏰ Желательный распорядок</h2>
+  <p class="muted">Это ориентир для 1,5–2 лет — сдвигайте под свой ритм: главное последовательность, а не точное время.</p>
+  <div id="routineList"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" onclick="addRoutine()">＋ Добавить пункт</button>
+    <button class="btn" onclick="resetRoutine()">Типовой вариант</button>
+  </div>
+  <h2>🍽 Примерное меню на день</h2>
+  <div class="card">
+    <b>Завтрак (8:00–8:30).</b> Молочная каша (овсяная, гречневая, пшённая) с кусочками фруктов, половинка желтка 2–3 раза в неделю, чай с молоком или какао.
+  </div>
+  <div class="card">
+    <b>Обед (12:00–12:30).</b> Овощной суп или борщ на нежирном бульоне (150–200 мл), мясное или рыбное блюдо с овощным гарниром (пюре, рагу), хлеб, компот или сок.
+  </div>
+  <div class="card">
+    <b>Полдник (15:30–16:00).</b> Кефир или йогурт (150 мл) + печенье/фруктовое пюре, или творожная запеканка, или фрукты.
+  </div>
+  <div class="card">
+    <b>Ужин (18:30–19:00).</b> Овощное или крупяное блюдо, творог с фруктом, тёплое молоко или чай. После ужина — без перекусов до завтрака.
+  </div>
+  <p class="muted">Всего за день: 4 основных приёма пищи, около 1200–1400 ккал, вода между едой по желанию. Сахар и соль — минимально, жареное — нет.</p>
+</section>
+
+<!-- ============ ЗДОРОВЬЕ ============ -->
+<section class="tab" id="tab-health">
+  <h2 style="margin-top:0">🩺 Прививки (календарь РФ)</h2>
+  <p class="muted">Отмечайте сделанные. Схему уточняйте у своего педиатра.</p>
+  <div id="vacList"></div>
+
+  <h2>🚨 Когда срочно к врачу</h2>
+  <div class="note bad">Температура выше 39 и не сбивается • судороги • вялость, ребёнка трудно разбудить • отказ от питья, признаки обезвоживания • сыпь, не бледнеющая при надавливании • затруднённое дыхание • кровь в стуле или рвоте • травма головы с рвотой или сонливостью.</div>
+
+  <h2>📏 Рост и вес</h2>
+  <div class="card">
+    <div class="row">
+      <div style="flex:1;min-width:120px"><label>Дата</label><input type="date" id="mDate"></div>
+      <div style="flex:1;min-width:100px"><label>Рост, см</label><input type="number" id="mHeight" step="0.5"></div>
+      <div style="flex:1;min-width:100px"><label>Вес, кг</label><input type="number" id="mWeight" step="0.1"></div>
+    </div>
+    <button class="btn primary" style="margin-top:10px" onclick="addMeasure()">Добавить замер</button>
+    <div id="measureChart" style="margin-top:10px"></div>
+    <div id="measureList" class="muted"></div>
+  </div>
+
+  <h2>🌡 Температура</h2>
+  <div class="card">
+    <div class="row">
+      <div style="flex:1;min-width:120px"><label>Время</label><input type="time" id="tTime"></div>
+      <div style="flex:1;min-width:100px"><label>Значение</label><input type="number" id="tVal" step="0.1" placeholder="36.6"></div>
+    </div>
+    <button class="btn primary" style="margin-top:10px" onclick="addTemp()">Добавить</button>
+    <div id="tempChart" style="margin-top:10px"></div>
+    <div id="tempList" class="muted"></div>
+    <p class="muted">Норма до 37,2 (подмышкой). Выше 38 при плохом самочувствии — жаропонижающее по возрастной дозе и консультация врача.</p>
+  </div>
+
+  <h2>📝 Жалобы и симптомы</h2>
+  <div class="card">
+    <input type="text" id="symText" placeholder="Например: кашель усилился вечером">
+    <button class="btn primary" style="margin-top:10px" onclick="addSym()">Записать</button>
+    <div id="symList" class="muted"></div>
+  </div>
+</section>
+
+<!-- ============ СОВЕТЫ ============ -->
+<section class="tab" id="tab-tips">
+  <h2 style="margin-top:0">💡 Советы</h2>
+  <p class="muted">Общие педиатрические ориентиры, не назначение врача.</p>
+  <div class="tabs-mini" id="tipPills"></div>
+  <div id="tipBody"></div>
+</section>
+
+<!-- ============ РЕЦЕПТЫ ============ -->
+<section class="tab" id="tab-recipes">
+  <h2 style="margin-top:0">🍽 Рецепты</h2>
+  <div class="tabs-mini">
+    <button class="pill active" id="pf-all" onclick="filterRecipes('all')">Все</button>
+    <button class="pill" id="pf-quick" onclick="filterRecipes('quick')">Быстрые (до 30 мин)</button>
+    <button class="pill" id="pf-complex" onclick="filterRecipes('complex')">Сложные</button>
+    <button class="pill" id="pf-ingr" onclick="showIngr()">По продуктам</button>
+  </div>
+  <div id="ingrBox" class="hidden" style="margin-bottom:10px">
+    <input id="ingrInput" placeholder="Что есть в холодильнике? Через запятую: творог, яблоко, рис">
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" onclick="findByIngr()">Найти рецепты</button>
+      <button class="btn" onclick="hideIngr()">Скрыть</button>
+    </div>
+  </div>
+  <div class="row" style="margin-bottom:8px"><button class="btn" onclick="refreshRecipes()">🔄 Обновить подборку</button></div>
+  <div id="recipesList"></div>
+  <details style="margin-top:12px"><summary>＋ Свой рецепт</summary>
+    <input id="ownName" placeholder="Название" style="margin-top:8px">
+    <label>Категория</label>
+    <select id="ownCat"><option value="quick">Быстрый</option><option value="complex">Сложный</option></select>
+    <label>Время</label><input id="ownTime" placeholder="20 мин">
+    <label>Продукты (каждый с новой строки)</label><textarea id="ownIng" rows="3"></textarea>
+    <label>Шаги (каждый с новой строки)</label><textarea id="ownSteps" rows="4"></textarea>
+    <button class="btn primary" style="margin-top:10px" onclick="addOwnRecipe()">Сохранить рецепт</button>
+  </details>
+</section>
+
+<!-- ============ ОДЕЖДА ============ -->
+<section class="tab" id="tab-clothing">
+  <h2 style="margin-top:0">🧥 Одежда по погоде</h2>
+  <div class="card">
+    <label>Температура на улице: <b id="tempOut">+15 °C</b></label>
+    <input type="range" min="-25" max="30" value="15" id="tempRange" oninput="renderClothing()">
+    <div id="clothingOut"></div>
+  </div>
+  <div class="note"><b>Как понять, что ребёнку хорошо:</b> шея и затылок тёплые и сухие — порядок. Холодная шея — замёрз, добавить слой. Мокрая и горячая шея — перегрелся, снять слой. Ручки прохладнее тела — это норма, ориентир именно шея.</div>
+  <h2>📏 Размер одежды по росту</h2>
+  <div class="card">
+    <label>Рост, см</label>
+    <input type="number" id="sizeH" placeholder="например, 84" oninput="calcSize()">
+    <div id="sizeOut" style="margin-top:8px"></div>
+    <div class="tablewrap" style="margin-top:8px"><table>
+      <tr><th>Рост</th><th>Размер</th><th>Примерно возраст</th></tr>
+      <tr><td>80–85 см</td><td>80</td><td>12–18 мес</td></tr>
+      <tr><td>86–91 см</td><td>86–92</td><td>18 мес – 2 года</td></tr>
+      <tr><td>92–97 см</td><td>92–98</td><td>2–3 года</td></tr>
+      <tr><td>98–103 см</td><td>98–104</td><td>3–4 года</td></tr>
+    </table></div>
+    <p class="muted">Вес для размера почти не важен — детская одежда шьётся по росту. Если рост между размерами, берите больший: ребёнок растёт быстро. Одежда «с запасом» в 1 размер — нормальная практика.</p>
+  </div>
+</section>
+
+<!-- ============ ИГРЫ ============ -->
+<section class="tab" id="tab-games">
+  <h2 style="margin-top:0">🧸 Игры для 1,5–2 лет</h2>
+  <div class="row" style="margin-bottom:8px"><button class="btn primary" onclick="showGames()">🔄 Обновить игры</button></div>
+  <div id="gamesList"></div>
+  <h2>📺 Мультики для этого возраста</h2>
+  <p class="muted">Лучше совсем немного и вместе с мамой: 15–20 минут, не перед сном, без яркой резкой анимации.</p>
+  <div class="game"><b>«Тигрёнок на подсолнухе»</b> — спокойные короткие серии без слов, для самых маленьких.</div>
+  <div class="game"><b>«Малышарики»</b> — короткие обучающие серии про цвета, формы, эмоции.</div>
+  <div class="game"><b>«Кукутики»</b> — песенки и простые сюжеты, легко подпевать.</div>
+  <div class="game"><b>«Синий трактор»</b> — музыкальные мини-серии про технику и животных.</div>
+  <div class="game"><b>«Спокойной ночи, малыши!»</b> — добрые перед сном сказки и песенки.</div>
+  <div class="game"><b>«Свинка Пеппа»</b>, «Лунтик» — обычно рекомендуют с 2 лет; если включаете, выбирайте спокойные серии.</div>
+</section>
+
+<!-- ============ НАСТРОЙКИ ============ -->
+<section class="tab" id="tab-settings">
+  <h2 style="margin-top:0">⚙️ Настройки</h2>
+  <div class="card">
+    <label>Имя ребёнка</label><input id="setName">
+    <label>Дата рождения</label><input type="date" id="setBirth">
+    <button class="btn primary" style="margin-top:12px" onclick="saveSettings()">Сохранить</button>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Данные</h3>
+    <p class="muted">Всё хранится только в памяти этого телефона. Раз в пару недель делайте копию — почистите браузер, а записи останутся.</p>
+    <div class="row">
+      <button class="btn" onclick="exportData()">💾 Сохранить копию</button>
+      <label class="btn" style="margin:4px">📥 Загрузить копию<input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(this)"></label>
+      <button class="btn danger" onclick="wipeData()">Удалить всё</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="snack"></div>
+<script>
+/* ---------- хранилище ---------- */
+var DEF_ROUTINE=[
+ {t:'07:30',l:'Подъём, умывание'},
+ {t:'08:00',l:'Завтрак'},
+ {t:'08:30',l:'Игры, занятия'},
+ {t:'10:00',l:'Прогулка'},
+ {t:'12:00',l:'Обед'},
+ {t:'12:45',l:'Дневной сон'},
+ {t:'15:30',l:'Подъём, полдник'},
+ {t:'16:00',l:'Прогулка или игры дома'},
+ {t:'18:30',l:'Ужин'},
+ {t:'19:30',l:'Спокойные игры, купание'},
+ {t:'20:30',l:'Сказка, укладывание'},
+ {t:'21:00',l:'Ночной сон'}];
+var VACCINES=[
+ {age:'1-е сутки',name:'Гепатит B (1-я)'},
+ {age:'3 мес',name:'АКДС (1) + полиомиелит (1) + пневмококк (1) + гепатит B (2)'},
+ {age:'4,5 мес',name:'АКДС (2) + полиомиелит (2) + пневмококк (2)'},
+ {age:'6 мес',name:'АКДС (3) + полиомиелит (3) + гепатит B (3)'},
+ {age:'12 мес',name:'Корь, краснуха, паротит'},
+ {age:'18 мес',name:'Ревакцинация АКДС + полиомиелит',hl:1},
+ {age:'20 мес',name:'2-я ревакцинация полиомиелита'}];
+var MOODS={happy:['😊','#3fae6a','весёлый'],calm:['😐','#5b8def','спокойный'],sad:['😞','#e05a5a','грустный'],sleepy:['😴','#9c6ade','сонный'],sick:['🤒','#e0a23c','нездоровый'],angry:['😠','#d05a92','раздражённый']};
+
+function load(){try{return JSON.parse(localStorage.getItem('babyDiary'))||{}}catch(e){return{}}}
+function save(){localStorage.setItem('babyDiary',JSON.stringify(S))}
+var S=load();
+if(!S.entries)S.entries={};
+if(!S.vaccines)S.vaccines={};
+if(!S.ownRecipes)S.ownRecipes=[];
+if(!S.measures)S.measures=[];
+if(!S.temps)S.temps=[];
+if(!S.symptoms)S.symptoms=[];
+if(!S.routine)S.routine=JSON.parse(JSON.stringify(DEF_ROUTINE));
+function uid(){return Date.now()+''+Math.floor(Math.random()*1000)}
+function pad(n){return(n<10?'0':'')+n}
+function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function nowTime(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function snack(msg){var s=document.getElementById('snack');s.textContent=msg;s.classList.add('show');setTimeout(function(){s.classList.remove('show')},1800)}
+function curDate(){var d=new Date();d.setDate(d.getDate()+dayOffset);return d}
+var dayOffset=0,weekOffset=0;
+function updNav(){document.getElementById('nextDayBtn').style.visibility=dayOffset>=0?'hidden':'visible';
+ var a=new Date();a.setHours(0,0,0,0);var w=new Date(a);w.setDate(w.getDate()-w.getDay()+1+(w.getDay()===0?-6:0));w.setDate(w.getDate()+weekOffset*7);document.getElementById('nextWeekBtn').style.visibility=weekOffset>=0?'hidden':'visible'}
+
+/* ---------- возраст ---------- */
+function ageText(){if(!S.birth)return'Саша';var b=new Date(S.birth),n=new Date();var m=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth());if(n.getDate()<b.getDate())m--;var y=Math.floor(m/12),mo=m-y*12;return esc(S.name||'Саша')+', '+(y?y+' г. ':'')+mo+' мес.'}
+
+/* ---------- вкладки ---------- */
+function switchTab(name){document.querySelectorAll('section.tab').forEach(function(t){t.classList.remove('active')});document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name)});document.getElementById('tab-'+name).classList.add('active');if(name==='day')renderDay();if(name==='stats')renderStats();if(name==='routine')renderRoutine();if(name==='health')renderHealth();if(name==='tips')renderTips();if(name==='recipes')renderRecipes();if(name==='clothing')renderClothing();if(name==='games')showGames()}
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)switchTab(b.dataset.tab)});
+
+/* ---------- формы дня ---------- */
+function openForm(type){var a=document.getElementById('formArea'),h='';
+ if(type==='feeding'){h='<div class="card"><h3>🍼 Кормление</h3><label>Время</label><input type="time" id="fTime" value="'+nowTime()+'"><label>Тип</label><select id="fType"><option value="breast">Грудь</option><option value="bottle">Бутылочка</option><option value="food">Еда (прикорм)</option></select><label>Объём, мл или г (необязательно)</label><input type="number" id="fVol" placeholder="180"><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'feeding\')">Добавить</button><button class="btn" onclick="closeForm()">Отмена</button></div></div>'}
+ if(type==='sleep'){h='<div class="card"><h3>🌙 Сон</h3><label>Время укладывания</label><input type="time" id="sTime" value="'+nowTime()+'"><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'sleep\')">Уснул (записать время)</button><button class="btn primary" onclick="startSleepTimer()">Таймер: уснул сейчас</button><button class="btn" onclick="closeForm()">Отмена</button></div></div>'}
+ if(type==='diaper'){h='<div class="card"><h3>🧷 Подгузник</h3><label>Время</label><input type="time" id="dTime" value="'+nowTime()+'"><label>Что было</label><select id="dType" onchange="toggleStool()"><option value="pee">Пописал</option><option value="poop">Покакал</option></select><div id="stoolBox" class="hidden"><label>Цвет стула</label><select id="dColor"><option>жёлтый</option><option>коричневый</option><option>зеленоватый</option><option>чёрный</option><option>с прожилками крови</option></select><label>Консистенция</label><select id="dCons"><option>кашеобразная</option><option>жидкая</option><option>твёрдая</option><option>пенистая</option></select></div><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'diaper\')">Добавить</button><button class="btn" onclick="closeForm()">Отмена</button></div></div>'}
+ if(type==='walk'){h='<div class="card"><h3>🚶 Прогулка</h3><label>Время</label><input type="time" id="wTime" value="'+nowTime()+'"><label>Длительность, минут</label><input type="number" id="wMin" value="60"><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'walk\')">Добавить</button><button class="btn" onclick="closeForm()">Отмена</button></div></div>'}
+ if(type==='bath'){h='<div class="card"><h3>🛁 Купание</h3><label>Время</label><input type="time" id="bTime" value="'+nowTime()+'"><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'bath\')">Добавить</button><button class="btn" onclick="closeForm()">Отмена</button></div></div>'}
+ if(type==='med'){h='<div class="card"><h3>💊 Лекарство</h3><label>Время</label><input type="time" id="mTime" value="'+nowTime()+'"><label>Название и дозировка</label><input id="mText" placeholder="Нурофен 5 мл"><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'med\')">Добавить</button><button class="btn" onclick="closeForm()">Отмена</button></div></div>'}
+ if(type==='mood'){h='<div class="card"><h3>😊 Настроение</h3><label>Время</label><input type="time" id="moTime" value="'+nowTime()+'"><div id="moodPick" class="row" style="font-size:30px">'+Object.keys(MOODS).map(function(k){return'<span class="smiley" data-m="'+k+'" onclick="pickMood(this)">'+MOODS[k][0]+'</span>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'mood\')">Добавить</button><button class="btn" onclick="closeForm()">Отмена</button></div><details style="margin-top:10px"><summary>Скачки роста и зубы</summary><p>Капризы в этом возрасте часто связаны со скачками развития (~18, 21, 24 мес) и прорезыванием клыков/моляров.</p><p>Зубы: прорезыватель (охладить в холодильнике, не в морозилке), массаж дёсен пальцем, промакивать слюну. Обезболивающий гель — только с педиатром.</p><p>Скачок: больше объятий и спокойного контакта, не менять режим, ждать 1–2 недели — пройдёт.</p><p>Тревожные признаки: температура выше 38, диарея, отказ от еды дольше суток — не зубы, к врачу.</p></details></div>'}
+ if(type==='note'){h='<div class="card"><h3>✏️ Заметка</h3><label>Время</label><input type="time" id="nTime" value="'+nowTime()+'"><textarea id="nText" rows="3" placeholder="Что случилось?"></textarea><div class="row" style="margin-top:10px"><button class="btn primary" onclick="addEntry(\'note\')">Добавить</button><button class="btn" onclick="closeForm()">Отмена</button></div></div>'}
+ a.innerHTML=h}
+function closeForm(){document.getElementById('formArea').innerHTML=''}
+var pickedMood=null;
+function pickMood(el){document.querySelectorAll('#moodPick .smiley').forEach(function(s){s.classList.remove('sel')});el.classList.add('sel');pickedMood=el.dataset.m}
+function toggleStool(){document.getElementById('stoolBox').classList.toggle('hidden',document.getElementById('dType').value!=='poop')}
+
+/* ---------- таймер сна ---------- */
+function startSleepTimer(){S.activeSleep={start:Date.now()};save();closeForm();renderDay()}
+function sleepDurMs(){if(!S.activeSleep)return 0;return Math.max(0,Date.now()-S.activeSleep.start)}
+function fmtMin(min){var h=Math.floor(min/60),m=min%60;return(h?h+' ч ':'')+(m?m+' мин':h?'':'0 мин')}
+function endSleep(){var ms=sleepDurMs();if(!S.activeSleep)return;var d=new Date(S.activeSleep.start);addEntrySilent({id:uid(),type:'sleep',time:pad(d.getHours())+':'+pad(d.getMinutes()),durMin:Math.round(ms/60000),open:false});S.activeSleep=null;save();closeForm();renderDay();snack('Сон записан: '+fmtMin(Math.round(ms/60000)))}
+
+/* ---------- записи ---------- */
+function addEntrySilent(e){var k=dkey(curDate());if(!S.entries[k])S.entries[k]=[];S.entries[k].push(e);save()}
+function addEntry(type){var e={id:uid(),type:type,time:nowTime()};
+ if(type==='feeding'){e.time=document.getElementById('fTime').value||nowTime();e.ft=document.getElementById('fType').value;e.vol=document.getElementById('fVol').value}
+ if(type==='sleep'){e.time=document.getElementById('sTime').value||nowTime();e.durMin=0;e.open=false}
+ if(type==='diaper'){e.time=document.getElementById('dTime').value||nowTime();e.dt=document.getElementById('dType').value;if(e.dt==='poop'){e.color=document.getElementById('dColor').value;e.cons=document.getElementById('dCons').value}}
+ if(type==='walk'){e.time=document.getElementById('wTime').value||nowTime();e.min=parseInt(document.getElementById('wMin').value)||0}
+ if(type==='bath'){e.time=document.getElementById('bTime').value||nowTime()}
+ if(type==='med'){e.time=document.getElementById('mTime').value||nowTime();e.text=document.getElementById('mText').value}
+ if(type==='mood'){e.time=document.getElementById('moTime').value||nowTime();if(!pickedMood){snack('Выберите смайлик');return}e.mood=pickedMood;pickedMood=null}
+ if(type==='note'){e.time=document.getElementById('nTime').value||nowTime();e.text=document.getElementById('nText').value}
+ addEntrySilent(e);closeForm();renderDay();snack('Записано ✓')}
+function entryText(e){
+ if(e.type==='feeding'){var t={breast:'Грудь',bottle:'Бутылочка',food:'Еда'}[e.ft];return'🍼 '+t+(e.vol?', '+e.vol+' мл':'')}
+ if(e.type==='sleep')return'🌙 Сон'+(e.open?' — идёт таймер':'')+(e.durMin?', '+fmtMin(e.durMin):'');
+ if(e.type==='diaper'){if(e.dt==='pee')return'💧 Пописал';return'💩 Покакал ('+esc(e.color||'')+ ', '+esc(e.cons||'')+')'}
+ if(e.type==='walk')return'🚶 Прогулка, '+e.min+' мин';
+ if(e.type==='bath')return'🛁 Купание';
+ if(e.type==='med')return'💊 Лекарство: '+esc(e.text||'');
+ if(e.type==='mood')return MOODS[e.mood][0]+' Настроение: '+MOODS[e.mood][2];
+ if(e.type==='note')return'✏️ '+esc(e.text||'');
+ return''}
+function delEntry(id){var k=dkey(curDate());var arr=S.entries[k]||[];var i=arr.findIndex(function(x){return x.id===id});if(i<0)return;window._lastDel={date:k,entry:arr[i]};arr.splice(i,1);save();renderDay();snack('Удалено');showUndo()}
+function showUndo(){var s=document.getElementById('snack');setTimeout(function(){if(!window._lastDel)return;var b=document.createElement('button');b.className='btn small';b.textContent='Вернуть';b.onclick=function(){var ld=window._lastDel;if(!ld)return;if(!S.entries[ld.date])S.entries[ld.date]=[];S.entries[ld.date].push(ld.entry);window._lastDel=null;save();renderDay();s.classList.remove('show')};s.appendChild(b)},200)}
+function editEntry(id){var k=dkey(curDate());var e=(S.entries[k]||[]).find(function(x){return x.id===id});if(!e)return;
+ var nt=prompt('Время (ЧЧ:ММ):',e.time);if(nt===null)return;e.time=nt;
+ if(e.type==='feeding'){var v=prompt('Объём (мл/г), пусто чтобы убрать:',e.vol||'');if(v!==null)e.vol=v}
+ if(e.type==='walk'){var m=prompt('Минут прогулки:',e.min);if(m!==null)e.min=parseInt(m)||0}
+ if(e.type==='note'||e.type==='med'){var t=prompt('Текст:',e.text||'');if(t!==null)e.text=t}
+ if(e.type==='sleep'&&e.durMin){var d2=prompt('Длительность в минутах:',e.durMin);if(d2!==null)e.durMin=parseInt(d2)||0}
+ if(e.type==='mood'){var mk=Object.keys(MOODS).join(',');var mv=prompt('Настроение ('+mk+'):',e.mood);if(mv&&MOODS[mv])e.mood=mv}
+ save();renderDay();snack('Изменено ✓')}
+
+/* ---------- рендер дня ---------- */
+function shiftDay(n){dayOffset+=n;if(dayOffset>0)dayOffset=0;renderDay()}
+function lastFeedAgo(){var all=[];Object.keys(S.entries).forEach(function(k){S.entries[k].forEach(function(e){if(e.type==='feeding')all.push(e.time+'@'+k)})});if(!all.length)return'';all.sort();var lk=all[all.length-1].split('@')[1];var today=dkey(curDate());if(lk!==today&&lk!==dkey(new Date(Date.now()-864e5)))return'Последнее кормление: раньше вчера ('+lk+')';var lt=all[all.length-1].split('@')[0];var ref;if(lk===today)ref=new Date();else ref=new Date(Date.now()-864e5);var p=lt.split(':');ref.setHours(+p[0],+p[1],0,0);var mins=Math.round((Date.now()-ref.getTime())/6e4);if(mins<0)mins=0;return'Последнее кормление: '+lt+' ('+fmtMin(mins)+' назад)'}
+function renderDay(){
+ var d=curDate(),k=dkey(d),list=S.entries[k]||[];
+ document.getElementById('dayTitle').textContent=d.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][d.getMonth()]+(dayOffset===0?', сегодня':'');
+ document.getElementById('childInfo').textContent='для Екатерины · '+ageText();
+ document.getElementById('lastFeed').textContent=lastFeedAgo();
+ var sb=document.getElementById('sleepBanner');
+ if(S.activeSleep){sb.classList.remove('hidden');tickSleep()}else sb.classList.add('hidden');
+ var c={feed:0,pee:0,poop:0,sleep:0,walk:0,bath:0,med:0};
+ list.forEach(function(e){if(e.type==='feeding')c.feed++;if(e.type==='diaper'){e.dt==='pee'?c.pee++:c.poop++}if(e.type==='sleep'&&e.durMin)c.sleep+=e.durMin;if(e.type==='walk')c.walk+=e.min;if(e.type==='bath')c.bath++;if(e.type==='med')c.med++});
+ document.getElementById('dayChips').innerHTML=[c.feed?'🍼 кормлений: '+c.feed:'',c.sleep?'🌙 сна: '+fmtMin(c.sleep):'',c.pee?'💧 пописал: '+c.pee:'',c.poop?'💩 покакал: '+c.poop:'',c.walk?'🚶 прогулка: '+fmtMin(c.walk):'',c.bath?'🛁 купание: '+c.bath:'',c.med?'💊 лекарства: '+c.med:''].filter(Boolean).map(function(t){return'<div class="chip">'+t+'</div>'}).join('')||'<div class="chip">Записей пока нет</div>';
+ var el=document.getElementById('entries');el.innerHTML='';
+ list.slice().sort(function(a,b){return a.time<b.time?-1:1}).forEach(function(e){
+  var div=document.createElement('div');div.className='entry';
+  var t=document.createElement('span');t.className='t';t.textContent=e.time;
+  var tx=document.createElement('span');tx.className='txt';tx.textContent=entryText(e);
+  var act=document.createElement('span');act.className='act';
+  var b1=document.createElement('button');b1.className='btn small';b1.textContent='✏️';b1.onclick=function(){editEntry(e.id)};
+  var b2=document.createElement('button');b2.className='btn small';b2.textContent='🗑';b2.onclick=function(){delEntry(e.id)};
+  act.appendChild(b1);act.appendChild(b2);div.appendChild(t);div.appendChild(tx);div.appendChild(act);el.appendChild(div)});
+ if(!list.length)el.innerHTML='<div class="muted">Пока пусто — добавьте первую запись кнопками выше.</div>'}
+function tickSleep(){var el=document.getElementById('sleepElapsed');if(el)el.textContent=fmtMin(Math.round(sleepDurMs()/60000))}
+setInterval(tickSleep,30000);
+
+/* ---------- статистика ---------- */
+function shiftWeek(n){weekOffset+=n;if(weekOffset>0)weekOffset=0;renderStats()}
+function weekDays(){var a=new Date();a.setHours(0,0,0,0);var mon=new Date(a);mon.setDate(mon.getDate()-mon.getDay()+(mon.getDay()===0?-6:1));mon.setDate(mon.getDate()+weekOffset*7);var out=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(d.getDate()+i);out.push(d)}return out}
+function dayAgg(d){var k=dkey(d),list=S.entries[k]||[];var a={sleep:0,feed:0,pee:0,poop:0,walk:0,moods:{},poopDetails:[]};
+ list.forEach(function(e){if(e.type==='sleep'&&e.durMin)a.sleep+=e.durMin;if(e.type==='feeding')a.feed++;if(e.type==='diaper'){if(e.dt==='pee')a.pee++;else{a.poop++;a.poopDetails.push((e.color||'')+', '+(e.cons||''))}}if(e.type==='walk')a.walk+=e.min;if(e.type==='mood')a.moods[e.mood]=(a.moods[e.mood]||0)+1});return a}
+function barChart(cid,lid,vals,labels,color,unit,maxv){var ch=document.getElementById(cid),lb=document.getElementById(lid);if(!ch)return;var mx=maxv||Math.max.apply(null,vals.concat([1]));ch.innerHTML='';lb.innerHTML='';vals.forEach(function(v,i){var col=document.createElement('div');col.className='ccol';var val=document.createElement('div');val.className='cval';val.textContent=v?(unit==='min'?Math.round(v/6)/10:v)+(unit==='min'?' ч':''):'';var bar=document.createElement('div');bar.className='cbar';bar.style.background=color;bar.style.height=(v/mx*100)+'%';col.appendChild(val);col.appendChild(bar);ch.appendChild(col);var l=document.createElement('div');l.textContent=labels[i];lb.appendChild(l)})}
+function moodBar(cid,lid,agg,days){var ch=document.getElementById(cid),lb=document.getElementById(lid);if(!ch)return;ch.innerHTML='';lb.innerHTML='';var mx=1;agg.forEach(function(a){var s=0;Object.values(a.moods).forEach(function(v){s+=v});if(s>mx)mx=s});agg.forEach(function(a,i){
+ var col=document.createElement('div');col.className='ccol';var mb=document.createElement('div');mb.className='moodbar';
+ var segs=Object.keys(a.moods).map(function(m){var seg=document.createElement('div');seg.className='moodseg';seg.style.background=MOODS[m][1];seg.style.flexGrow=a.moods[m];seg.title=MOODS[m][2]+': '+a.moods[m];return seg});
+ if(!segs.length){var seg=document.createElement('div');seg.className='moodseg';seg.style.background='var(--border)';seg.style.flexGrow='1';segs=[seg]}
+ segs.forEach(function(s){mb.appendChild(s)});col.appendChild(mb);ch.appendChild(col);
+ var l=document.createElement('div');l.textContent=days[i];lb.appendChild(l)})}
+function predMood(agg){var tot={};agg.forEach(function(a){Object.keys(a.moods).forEach(function(m){tot[m]=(tot[m]||0)+a.moods[m]})});var keys=Object.keys(tot);if(!keys.length)return null;keys.sort(function(a,b){return tot[b]-tot[a]});var sum=0;keys.forEach(function(k){sum+=tot[k]});return{m:keys[0],pct:Math.round(tot[keys[0]]/sum*100)}}
+function renderStats(){updNav();var days=weekDays(),agg=days.map(dayAgg);
+ var names=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+ document.getElementById('weekTitle').textContent=names[0]+' '+days[0].getDate()+' — '+names[6]+' '+days[6].getDate()+'.'+pad(days[6].getMonth()+1);
+ barChart('chartSleep','labSleep',agg.map(function(a){return Math.round(a.sleep/6)/10}),names,'#9c6ade','min',14);
+ barChart('chartFeed','labFeed',agg.map(function(a){return a.feed}),names,'#5b8def','n');
+ barChart('chartPee','labPee',agg.map(function(a){return a.pee}),names,'#4db6c9','n');
+ barChart('chartPoop','labPoop',agg.map(function(a){return a.poop}),names,'#b58a4e','n');
+ moodBar('chartMood','labMood',agg,names);
+ barChart('chartWalk','labWalk',agg.map(function(a){return a.walk}),names,'#3fae6a','min');
+ var pm=predMood(agg);
+ document.getElementById('moodSummary').textContent=pm?('Чаще всего настроение: '+MOODS[pm.m][0]+' '+MOODS[pm.m][2]+' ('+pm.pct+'%)'):'Настроение ещё не отмечали';
+ var warn=document.getElementById('stoolWarn');
+ var t=agg[6],y=agg[5];
+ warn.innerHTML=(t.poop===0&&y.poop===0)?'<div class="note warn">⚠️ Уже двое суток без стула. Если живот вздут, малыш тужится и плачет — покажите его врачу.</div>':'';
+ var totSleep=agg.reduce(function(s,a){return s+a.sleep},0);
+ var totFeed=agg.reduce(function(s,a){return s+a.feed},0);
+ var totWalk=agg.reduce(function(s,a){return s+a.walk},0);
+ document.getElementById('weekChips').innerHTML=['🌙 всего сна: '+fmtMin(totSleep),'🍼 всего кормлений: '+totFeed,'🚶 прогулки: '+fmtMin(totWalk)].map(function(t){return'<div class="chip">'+t+'</div>'}).join('');
+ var tb=document.getElementById('weekTable');var rows='<tr><th>День</th><th>Сон</th><th>Кормл.</th><th>Пописал</th><th>Покакал</th><th>Прогулка</th><th>Настроение</th><th>Стул</th></tr>';
+ days.forEach(function(d,i){var a=agg[i];var pk=null;if(Object.keys(a.moods).length){var keys=Object.keys(a.moods);keys.sort(function(x,y2){return a.moods[y2]-a.moods[x]});pk=MOODS[keys[0]][0]+MOODS[keys[0]][2]}
+ rows+='<tr><td>'+names[i]+' '+d.getDate()+'</td><td>'+(a.sleep?fmtMin(a.sleep):'—')+'</td><td>'+(a.feed||'—')+'</td><td>'+(a.pee||'—')+'</td><td>'+(a.poop||'—')+'</td><td>'+(a.walk?fmtMin(a.walk):'—')+'</td><td>'+(pk||'—')+'</td><td>'+(a.poopDetails.length?a.poopDetails.join('; '):'—')+'</td></tr>'});
+ tb.innerHTML=rows}
+
+/* ---------- распорядок ---------- */
+function renderRoutine(){var el=document.getElementById('routineList');el.innerHTML='';
+ S.routine.forEach(function(r,i){var div=document.createElement('div');div.className='entry';
+ var t=document.createElement('span');t.className='t';t.textContent=r.t;
+ var tx=document.createElement('span');tx.className='txt';tx.textContent=r.l;
+ var act=document.createElement('span');act.className='act';
+ var b1=document.createElement('button');b1.className='btn small';b1.textContent='✏️';b1.onclick=function(){var nt=prompt('Время (ЧЧ:ММ):',r.t);if(nt!==null)r.t=nt;var nl=prompt('Что делаем:',r.l);if(nl!==null)r.l=nl;save();renderRoutine()};
+ var b2=document.createElement('button');b2.className='btn small';b2.textContent='🗑';b2.onclick=function(){S.routine.splice(i,1);save();renderRoutine()};
+ act.appendChild(b1);act.appendChild(b2);div.appendChild(t);div.appendChild(tx);div.appendChild(act);el.appendChild(div)})}
+function addRoutine(){var t=prompt('Время (ЧЧ:ММ):',nowTime());if(!t)return;var l=prompt('Что делаем:');if(!l)return;S.routine.push({t:t,l:l});S.routine.sort(function(a,b){return a.t<b.t?-1:1});save();renderRoutine()}
+function resetRoutine(){if(!confirm('Вернуть типовой распорядок?'))return;S.routine=JSON.parse(JSON.stringify(DEF_ROUTINE));save();renderRoutine()}
+
+/* ---------- здоровье ---------- */
+function renderHealth(){var el=document.getElementById('vacList');el.innerHTML='';
+ VACCINES.forEach(function(v,i){var div=document.createElement('div');div.className='vac'+(v.hl?' hl':'');
+ var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!S.vaccines[i];cb.onchange=function(){S.vaccines[i]=cb.checked;save()};
+ var sp=document.createElement('span');sp.innerHTML='<b>'+v.age+'</b> — '+v.name;
+ div.appendChild(cb);div.appendChild(sp);el.appendChild(div)});
+ renderMeasures();renderTemps();renderSyms()}
+function addMeasure(){var dt=document.getElementById('mDate').value||dkey(new Date());var h=parseFloat(document.getElementById('mHeight').value),w=parseFloat(document.getElementById('mWeight').value);
+ if(!h&&!w){snack('Введите рост или вес');return}
+ S.measures.push({d:dt,h:h||null,w:w||null});S.measures.sort(function(a,b){return a.d<b.d?-1:1});save();renderMeasures();snack('Замер добавлен ✓')}
+function renderMeasures(){var el=document.getElementById('measureList');var cs=document.getElementById('measureChart');
+ var hs=S.measures.filter(function(m){return m.h}),ws=S.measures.filter(function(m){return m.w});
+ el.innerHTML=S.measures.map(function(m){return esc(m.d)+': '+[m.h?m.h+' см':'',m.w?m.w+' кг':''].filter(Boolean).join(', ')+' <button class="btn small" onclick="delMeasure(\''+m.d+'\',\''+m.h+'\',\''+m.w+'\')">🗑</button>'}).join('<br>')||'Замеров пока нет';
+ if(cs){var svg=svgLine(hs.map(function(m){return m.h}),'Рост, см','#5b8def')+svgLine(ws.map(function(m){return m.w}),'Вес, кг','#ff8a73');cs.innerHTML=svg}}
+function delMeasure(d,h,w){S.measures=S.measures.filter(function(m){return!(m.d===d&&String(m.h)===String(h)&&String(m.w)===String(w))});save();renderMeasures()}
+function svgLine(vals,label,color){if(vals.length<2)return'';
+ var w=280,h=90,min=Math.min.apply(null,vals),max=Math.max.apply(null,vals);if(max-min<0.001)max=min+1;
+ var pts=vals.map(function(v,i){return[Math.round(i/(vals.length-1)*(w-20))+10,Math.round(h-10-(v-min)/(max-min)*(h-30))]});
+ var pl=pts.map(function(p){return p.join(',')}).join(' ');
+ var first=pts[0],last=pts[pts.length-1];
+ return'<svg width="'+w+'" height="'+h+'" style="display:block;margin:6px 0"><rect x="0" y="0" width="'+w+'" height="'+h+'" fill="var(--soft)" rx="8"/><polyline points="'+pl+'" fill="none" stroke="'+color+'" stroke-width="2.5"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="'+color+'"/><text x="10" y="14" font-size="12" fill="var(--muted)">'+label+': '+vals[0]+' → '+vals[vals.length-1]+'</text></svg>'}
+function addTemp(){var t=document.getElementById('tTime').value||nowTime();var v=parseFloat(document.getElementById('tVal').value);if(!v){snack('Введите значение');return}S.temps.push({t:t,v:v});save();renderTemps();document.getElementById('tVal').value='';snack('Записано ✓')}
+function renderTemps(){var el=document.getElementById('tempList');var cs=document.getElementById('tempChart');
+ el.innerHTML=S.temps.slice(-10).map(function(x){return esc(x.t)+' — '+x.v+' °C'}).join(' · ')||'Измерений пока нет';
+ if(cs)cs.innerHTML=S.temps.length>=2?svgLine(S.temps.map(function(x){return x.v}),'Температура','#e0a23c'):''}
+function addSym(){var v=document.getElementById('symText').value.trim();if(!v)return;S.symptoms.push({t:nowTime(),s:v});save();renderSyms();document.getElementById('symText').value='';snack('Записано ✓')}
+function renderSyms(){document.getElementById('symList').innerHTML=S.symptoms.map(function(x){return esc(x.t)+' — '+esc(x.s)+' <button class="btn small" onclick="delSym('+S.symptoms.indexOf(x)+')">🗑</button>'}).join('<br>')||'Пока ничего'}
+function delSym(i){S.symptoms.splice(i,1);save();renderSyms()}
+
+/* ---------- советы ---------- */
+var TIPS={
+ sleep:{t:'🌙 Сон',items:['Норма сна в 1,5–2 года: около 11–12 часов ночью + 1,5–2,5 часа дневного сна.','Комната 18–22 °C, влажность 40–60%, тёмный тон ночью.','Один ритуал перед сном: купание — пижама — книжка — колыбельная. Одни и те же шаги каждый день.','Отход ко сну в одно и то же время — главный секрет лёгкого засыпания.','За час до сна — без экранов и шумных игр.','Если ребёнок просыпается ночью — спокойный короткий подход, минимум света и разговоров.']},
+ food:{t:'🍼 Питание',items:['4 основных приёма пищи в день + вода между ними.','Порция примерно: суп 150–200 мл, гарнир 100–150 г, мясо/рыба 50–70 г.','Ежедневно: овощи, крупы, мясо; рыба 1–2 раза в неделю; творог и кефир — ежедневно.','Мясо — нежирное (индейка, курица, телятина); жареное — нет.','Нельзя до 3 лет: грибы, орехи цельные, мёд (риск ботулизма нежелателен до года, после — с осторожностью), колбасы, копчёности, чипсы, газировка, цельное коровье молоко как основной напиток до 2 лет — по согласованию с врачом.','Всё ещё консистенция «кусочками»: учите жевать мягкую еду, это важно для речи.']},
+ hyg:{t:'🛁 Гигиена и здоровье',items:['Купание 2–3 раза в неделю достаточно (можно чаще, если любит).','Зубы чистить дважды в день детской щёткой с мягкой щетиной, паста с фтором в размере «горошина» — с появления зубов, по согласованию с педиатром.','Ногти стричь раз в 5–7 дней.','Прогулка каждый день 1,5–3 часа суммарно.','Витамин D — по назначению педиатра.']},
+ dev:{t:'🧸 Развитие и игры',items:['В 1,5–2 года: словарный запас растёт — называйте всё вокруг, читайте книжки каждый день.','Играйте в сортировку, вкладыши, пирамидки, крупную мозаику — мелкая моторика напрямую связана с речью.','Бег, бросание мяча, танцы — крупная моторика не меньше важна.','Позволяйте «сам»: одеваться, убирать игрушки, мыть ручки — это возраст «я сам!».','Не заставляйте: малыш играет 3–5 минут и переключается — это норма.']},
+ safe:{t:'🛡 Безопасность',items:['Закройте розетки заглушками, шкафы — замками, острые углы — накладками.','Лекарства и бытовая химия — только на верхних полках с замком.','Не оставляйте одного: в ванной, на стуле, рядом с водой.','Мелкие детали (батареи, монеты) — выше 1,5 м.','В машине — только в автокресле по весу/росту.','Дома держите дистанцию от плиты ручками сковородок внутрь.']},
+ pot:{t:'🚽 Горшок',items:['Признаки готовности (обычно 1,5–2,5 года): остаётся сухим 2+ часа, понимает слова «писать/какать», стягивает штаны, сам показывает, что пора, ему не нравится мокрый подгузник.','Как приучать: горшок стоит в санузле на виду, высаживаем регулярно — после сна, после еды, перед прогулкой.','Без принуждения: не держать часами, не ругать за промахи — «ничего страшного, в следующий раз успеем».','Хвалить спокойно за попадание, промахи игнорировать.','Не начинать во время болезни, поездки или серьёзных перемен.','Подгузники на ночь — нормально ещё долго; ночной контроль созревает к 3–5 годам.','Стул в подгузнике меняйте сразу и при этом говорите: «какал — теперь чисто» — так формируется связь «туалет — чистота».']}};
+function renderTips(){var pills=document.getElementById('tipPills'),body=document.getElementById('tipBody');
+ if(!pills.dataset.done){pills.dataset.done='1';pills.innerHTML=Object.keys(TIPS).map(function(k,i){return'<button class="pill'+(i===0?' active':'')+'" onclick="showTip(\''+k+'\')">'+TIPS[k].t+'</button>'}).join('')}
+ showTip(Object.keys(TIPS)[0])}
+function showTip(k){document.querySelectorAll('#tipPills .pill').forEach(function(p){p.classList.remove('active')});
+ var pills=document.querySelectorAll('#tipPills .pill'),idx=Object.keys(TIPS).indexOf(k);if(pills[idx])pills[idx].classList.add('active');
+ document.getElementById('tipBody').innerHTML=TIPS[k].items.map(function(t){return'<div class="card">• '+t+'</div>'}).join('')}
+
+/* ---------- рецепты ---------- */
+var RECIPES=[
+ {n:'Овсяная каша с яблоком',c:'quick',t:'25 мин',i:['овсяные хлопья','яблоко','молоко','вода','масло сливочное'],s:['Смешать молоко и воду 1:1, довести до кипения.','Всыпать хлопья, варить 10–15 мин на тихом огне.','Яблоко натереть, добавить в кашу.','Положить кусочек масла, перемешать.']},
+ {n:'Каша «Дружба» (рис+пшено)',c:'quick',t:'30 мин',i:['рис','пшено','молоко','масло сливочное'],s:['Промыть рис и пшено.','Залить водой 1:2, варить до полуготовности.','Добавить молоко, варить ещё 10–15 мин.','Добавить масло.']},
+ {n:'Паровой омлет',c:'quick',t:'20 мин',i:['яйца','молоко'],s:['Взбить 1 яйцо с 50 мл молока.','Вылить в смазанную форму.','Готовить на пару 15–20 мин (или на водяной бане под крышкой).']},
+ {n:'Творожная запеканка',c:'complex',t:'45 мин',i:['творог','яйцо','манка','изюм'],s:['Творог протереть через сито.','Добавить яйцо, 2 ст. л. манки, изюм.','Перемешать, выложить в форму.','Запекать при 180 °C 30 мин, остудить, нарезать.']},
+ {n:'Тыквенный суп-пюре',c:'complex',t:'50 мин',i:['тыква','картофель','лук','масло сливочное'],s:['Тыкву и картофель нарезать кубиками.','Лук спассеровать на масле без заруминивания.','Залить водой, варить 25–30 мин.','Пробить блендером до однородности.']},
+ {n:'Фрикадельки из индейки',c:'complex',t:'40 мин',i:['фарш индейки','хлеб','молоко','лук'],s:['Хлеб замочить в молоке.','Смешать фарш, тёртый лук и хлеб.','Сформировать шарики.','Запечь при 180 °C 25 мин или на пару 20–25 мин.']},
+ {n:'Печёное яблоко',c:'quick',t:'20 мин',i:['яблоко'],s:['Вырезать сердцевину яблока.','Запекать при 180 °C 15–20 мин.','Остудить, мякоть вынуть ложкой или дать с кожурой, разрезав пополам.']},
+ {n:'Сырники с морковью (в духовке)',c:'complex',t:'40 мин',i:['творог','морковь','мука','яйцо'],s:['Морковь натереть и потушить 5 мин.','Смешать с творогом, яйцом, 2 ст. л. муки.','Сформировать сырники.','Запекать при 180 °C 20–25 мин (или под крышкой на сухой сковороде).']},
+ {n:'Ленивые вареники',c:'quick',t:'25 мин',i:['творог','мука','яйцо'],s:['Смешать творог, яйцо и 3 ст. л. муки.','Раскатать колбаску, нарезать кусочками.','Варить в кипятке 3–5 мин до всплытия.','Подавать с маслом или йогуртом.']},
+ {n:'Рыбные котлеты на пару',c:'complex',t:'35 мин',i:['филе трески','хлеб','молоко','лук'],s:['Хлеб замочить в молоке.','Филе с луком измельчить блендером.','Смешать с хлебом, сформировать котлеты.','На пару 20 мин.']},
+ {n:'Банановая овсянка',c:'quick',t:'15 мин',i:['овсяные хлопья','банан','молоко'],s:['Хлопья залить горячим молоком 1:2.','Накрыть, дать 5–7 мин.','Размять банан вилкой, вмешать в кашу.']},
+ {n:'Творожок с бананом и грушей',c:'quick',t:'10 мин',i:['творог','банан','груша','йогурт'],s:['Фрукты нарезать мелко или натереть.','Смешать с творогом и ложкой йогурта.']},
+ {n:'Овощной суп с фрикадельками',c:'complex',t:'50 мин',i:['фарш куриный','картофель','морковь','лук','вермишель'],s:['Сварить фрикадельки из фарша 10 мин.','Добавить нарезанные картофель и морковь.','Варить 15 мин, добавить горсть вермишели.','Варить ещё 7 мин, добавить зелень.']},
+ {n:'Картофельное пюре с молоком',c:'quick',t:'30 мин',i:['картофель','молоко','масло сливочное'],s:['Картофель отварить до мягкости.','Размять, добавить горячее молоко и масло.','Взбить вилкой до однородности.']},
+ {n:'Кабачковое рагу с курицей',c:'quick',t:'35 мин',i:['кабачок','курица','картофель','морковь'],s:['Курицу нарезать, отварить 15 мин.','Добавить нарезанные кабачок, картофель, морковь.','Тушить под крышкой 15–20 мин.','Овощи слегка размять вилкой.']},
+ {n:'Морковный суп-пюре',c:'quick',t:'30 мин',i:['морковь','картофель','масло сливочное','сметана'],s:['Морковь и картофель нарезать, варить 20 мин.','Пробить блендером.','Добавить ложку сметаны и масло.']},
+ {n:'Гречневая каша с ягодами',c:'quick',t:'25 мин',i:['гречка','вода','масло сливочное','ягоды'],s:['Гречку промыть, варить 1:2,5 15–20 мин.','Заправить маслом.','Ягоды (малина, черника) размять и добавить в тёплую кашу.']},
+ {n:'Рисовый пудинг',c:'quick',t:'35 мин',i:['рис','молоко','яйцо','изюм'],s:['Рис отварить в молоке до мягкости.','Вмешать взбитое яйцо и изюм.','Выложить в форму, запечь 15 мин при 180 °C.']},
+ {n:'Запечённая рыба с овощами',c:'complex',t:'40 мин',i:['филе хека','кабачок','морковь','лимон'],s:['Филе сбрызнуть лимоном, оставить 10 мин.','Выложить в форму с нарезанными овощами.','Запекать под фольгой 25 мин при 180 °C.']},
+ {n:'Куриный суп с вермишелью',c:'complex',t:'45 мин',i:['куриное филе','картофель','морковь','вермишель'],s:['Отварить филе 20 мин, вынуть и нарезать.','В бульон добавить картофель и морковь.','Варить 15 мин, добавить вермишель и курицу обратно.','Варить ещё 5 мин.']},
+ {n:'Овощные котлеты на пару',c:'complex',t:'40 мин',i:['кабачок','морковь','картофель','яйцо','мука'],s:['Овощи натереть и отжать лишнюю влагу.','Смешать с яйцом и 2 ст. л. муки.','Сформировать котлеты.','На пару 20–25 мин.']},
+ {n:'Омлет с овощами',c:'quick',t:'25 мин',i:['яйца','молоко','кабачок','помидор'],s:['Овощи мелко нарезать и потушить 5 мин.','Залить взбитыми яйцами с молоком.','Готовить под крышкой на тихом огне 10 мин.']},
+ {n:'Макароны с сыром',c:'quick',t:'20 мин',i:['макароны','сыр','масло сливочное'],s:['Отварить мелкие макароны до мягкости.','Слить воду, добавить масло и тёртый сыр.','Перемешать до расплавления сыра.']},
+ {n:'Картофельная запеканка с курицей',c:'complex',t:'60 мин',i:['картофель','куриное филе','лук','молоко','яйцо'],s:['Картофель отварить и размять с молоком.','Филе с луком измельчить блендером.','В форму слоями: пюре — фарш — пюре.','Запекать 30 мин при 180 °C.']},
+ {n:'Овсяное печенье без сахара',c:'complex',t:'35 мин',i:['овсяные хлопья','банан','изюм','яблоко'],s:['Банан размять в пюре.','Смешать с хлопьями и изюмом, дать 10 мин.','Сформировать печеньки.','Запекать 20 мин при 180 °C.']},
+ {n:'Компот из сухофруктов',c:'quick',t:'25 мин',i:['сухофрукты','вода'],s:['Сухофрукты промыть.','Залить водой, довести до кипения.','Варить 15 мин, настоять 30 мин.','Давать тёплым, без сахара.']},
+ {n:'Бананово-йогуртовый смузи',c:'quick',t:'10 мин',i:['банан','йогурт','яблоко'],s:['Фрукты нарезать.','Пробить блендером с йогуртом.','Подавать сразу, тёплым или комнатной температуры.']},
+ {n:'Суп-пюре из брокколи',c:'quick',t:'30 мин',i:['брокколи','картофель','масло сливочное','сметана'],s:['Брокколи и картофель отварить 15 мин.','Пробить блендером с отваром.','Добавить сметану и масло.']},
+ {n:'Печёночный паштет (из говяжьей печени)',c:'complex',t:'55 мин',i:['говяжья печень','морковь','лук','масло сливочное'],s:['Печень вымочить 30 мин в воде.','Отварить с морковью и луком 20 мин.','Пробить блендером с маслом до гладкости.']},
+ {n:'Овощные палочки (запечённые)',c:'complex',t:'35 мин',i:['морковь','кабачок','свёкла','масло растительное'],s:['Овощи нарезать соломкой.','Слегка смазать маслом.','Запекать 20–25 мин при 190 °C до мягкости.']},
+ {n:'Творожные кексы',c:'complex',t:'40 мин',i:['творог','яйцо','мука','банан'],s:['Смешать творог, яйцо, 3 ст. л. муки и размятый банан.','Разложить по силиконовым формочкам.','Запекать 25 мин при 180 °C.']},
+ {n:'Гуляш из телятины',c:'complex',t:'70 мин',i:['телятина','морковь','лук','сметана'],s:['Мясо нарезать мелко.','Обжарить без корочки с луком и морковью.','Залить водой, тушить 50 мин под крышкой.','В конце вмешать ложку сметаны, подавать с пюре.']},
+ {n:'Яблочно-творожный десерт',c:'quick',t:'15 мин',i:['яблоко','творог','йогурт'],s:['Яблоко натереть на мелкой тёрке.','Смешать с творогом и йогуртом.','По желанию добавить размятую малину.']}];
+var recipeFilter='all',recipeMode='normal',lastMatch=null;
+function recipeCard(r,own){var h='<div class="game"><b>'+esc(r.n)+'</b>'+(own?' <span class="muted">(свой)</span>':'')+'<div class="muted">⏱ '+esc(r.t)+' · '+(r.c==='quick'?'быстрый':'сложный')+'</div><p style="margin:6px 0"><b>Продукты:</b> '+esc(r.i.join(', '))+'</p>'+r.s.map(function(st){return'<div style="margin:3px 0">'+esc(st)+'</div>'}).join('')+(own?'<button class="btn small danger" style="margin-top:8px" onclick="delOwnRecipe(\''+r.id+'\')">🗑 Удалить</button>':'')+'</div>';return h}
+function renderRecipes(){var el=document.getElementById('recipesList');var pool=[];
+ if(recipeMode==='ingr'&&lastMatch!==null){pool=lastMatch;if(!pool.length){el.innerHTML='<div class="card muted">По этим продуктам ничего не нашлось. Попробуйте написать иначе: «творог», «яблоко», «рис».</div>';return}}
+ else{pool=RECIPES.concat(S.ownRecipes);if(recipeFilter==='quick')pool=pool.filter(function(r){return r.c==='quick'});if(recipeFilter==='complex')pool=pool.filter(function(r){return r.c==='complex'})}
+ var show=pool.slice();
+ if(recipeMode==='normal'&&recipeFilter==='all')show=shuffle(pool).slice(0,4);
+ el.innerHTML=show.map(function(r){return recipeCard(r,r.id&&!RECIPES.some(function(x){return x.id===r.id}))}).join('')||'<div class="muted">Рецептов нет</div>'}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function filterRecipes(f){recipeFilter=f;recipeMode='normal';['all','quick','complex'].forEach(function(k){var b=document.getElementById('pf-'+k);if(b)b.classList.toggle('active',k===f)});renderRecipes()}
+function showIngr(){recipeMode='ingr';document.querySelectorAll('#tab-recipes .pill').forEach(function(p){p.classList.remove('active')});document.getElementById('pf-ingr').classList.add('active');document.getElementById('ingrBox').classList.remove('hidden')}
+function hideIngr(){document.getElementById('ingrBox').classList.add('hidden')}
+function findByIngr(){var raw=document.getElementById('ingrInput').value.toLowerCase().split(',').map(function(s){return s.trim()}).filter(Boolean);
+ lastMatch=RECIPES.concat(S.ownRecipes).filter(function(r){return raw.some(function(q){return r.i.some(function(x){return x.toLowerCase().indexOf(q)>=0})})});
+ renderRecipes();snack(lastMatch.length?'Найдено рецептов: '+lastMatch.length:'Ничего не нашлось')}
+function refreshRecipes(){recipeMode='normal';if(recipeFilter==='all'){renderRecipes()}else{renderRecipes()}snack('Обновлено 🔄')}
+function addOwnRecipe(){var n=document.getElementById('ownName').value.trim();if(!n){snack('Введите название');return}
+ S.ownRecipes.push({id:uid(),n:n,c:document.getElementById('ownCat').value,t:document.getElementById('ownTime').value||'—',i:document.getElementById('ownIng').value.split('\n').map(function(s){return s.trim()}).filter(Boolean),s:document.getElementById('ownSteps').value.split('\n').map(function(s){return s.trim()}).filter(Boolean)});
+ save();renderRecipes();snack('Рецепт сохранён ✓')}
+function delOwnRecipe(id){S.ownRecipes=S.ownRecipes.filter(function(r){return r.id!==id});save();renderRecipes()}
+
+/* ---------- одежда ---------- */
+function clothingFor(t){if(t>=25)return['лёгкая футболка','шорты','панама или кепка','лёгкие сандалии'];
+ if(t>=20)return['футболка с коротким рукавом','лёгкие штаны или шорты','панама','кроссовки'];
+ if(t>=15)return['лонгслив','штаны','лёгкая куртка или худи','кеды'];
+ if(t>=10)return['водолазка или лонгслив','свитер','тёплые штаны','демисезонная куртка','шапка'];
+ if(t>=5)return['футболка','флисовая кофта','тёплые штаны','утеплённая куртка','шапка','лёгкие перчатки'];
+ if(t>=0)return['термобельё','свитер','зимний комбинезон','шапка','шарф-снуд','варежки'];
+ if(t>=-5)return['термобельё','флисовая кофта + свитер','зимний комбинезон','шапка-шлем','снуд','варежки','утеплённые сапоги'];
+ return['термобельё','флисовая поддёва','тёплый свитер','зимний пуховик','шапка-шлем','снуд','двойные варежки','валенки или тёплые сапоги']}
+function renderClothing(){var t=parseInt(document.getElementById('tempRange').value);document.getElementById('tempOut').textContent=(t>0?'+':'')+t+' °C';
+ var items=clothingFor(t);var h='<p style="margin:8px 0 4px"><b>Надеть:</b></p>'+items.map(function(i){return'<div style="padding:3px 0">• '+i+'</div>'}).join('');document.getElementById('clothingOut').innerHTML=h}
+function calcSize(){var h=parseFloat(document.getElementById('sizeH').value);var out=document.getElementById('sizeOut');
+ if(!h||h<50||h>130){out.innerHTML='';return}
+ var size=Math.round(h/6)*6;var ages={80:'12–18 мес',86:'18 мес – 2 года',92:'2 года',98:'2–3 года',104:'3–4 года',110:'4–5 лет',116:'5–6 лет'};
+ out.innerHTML='<div class="note">Размер: <b>'+size+'</b>'+(ages[size]?' · примерно '+ages[size]:'')+'. Если Саша носит подгузник, комбинезоны лучше брать на размер больше.</div>'}
+
+/* ---------- игры ---------- */
+var GAMES=[
+ {n:'Сортировка по цвету',g:'цвета, мелкая моторика',need:'кубики или шарики 3–4 цветов',d:'Разложите предметы, покажите красный — попросите найти все красные. Повторите с другими цветами.',t:'5–7 мин'},
+ {n:'Найди пару',g:'память, внимание',need:'парные карточки или игрушки',d:'Покажите картинку животного, попросите найти такую же среди разложенных.',t:'7 мин'},
+ {n:'Строим башню',g:'координация, счёт',need:'кубики',d:'Ставьте кубики друг на друга, считайте вслух: «один, два…». В конце — снесите, это самое весёлое!',t:'5–10 мин'},
+ {n:'Прятки с игрушкой',g:'поиск, память',need:'любимая игрушка, платок',d:'Спрячьте игрушку под платок или за спину: «Где мишка?». Пусть найдёт сам.',t:'5 мин'},
+ {n:'Катаем мяч',g:'крупная моторика',need:'мяч',d:'Сядьте друг напротив друга, катите мяч. Потом попробуйте бросать с небольшого расстояния.',t:'10 мин'},
+ {n:'Сортировка по размеру',g:'логика',need:'вкладыши или мисочки',d:'Большие предметы — в большую миску, маленькие — в маленькую.',t:'7 мин'},
+ {n:'Повторяй за мной',g:'подражание, речь',need:'ничего',d:'Хлопайте, топайте, поднимайте руки — малыш повторяет. Потом пусть он покажет, а вы повторяете.',t:'5 мин'},
+ {n:'Кормим куклу',g:'сюжетная игра',need:'кукла, игрушечная посуда',d:'«Накормите» куклу: ложка в тарелку, потом к кукле. Проговаривайте каждое действие.',t:'10 мин'},
+ {n:'Рисуем пальчиками',g:'творчество',need:'пальчиковые краски, бумага',d:'Окуните пальчик в краску, оставьте отпечатки. Называйте цвета.',t:'10 мин'},
+ {n:'Догони меня',g:'бег, крупная моторика',need:'ничего',d:'Убегайте от малыша и дайте себя догнать, потом меняйтесь ролями.',t:'10 мин'},
+ {n:'Что звучит?',g:'слух, внимание',need:'колокольчик, коробочка',d:'Спрячь предмет за спину, позвоните: «Что это?». Показывайте источник звука.',t:'5 мин'},
+ {n:'Переливаем воду',g:'моторика, координация',need:'две мисочки, ковшик, полотенце',d:'В ванной переливайте воду из мисочки в мисочку. Отвлекает на 15 минут гарантированно.',t:'10–15 мин'},
+ {n:'Пузыри',g:'дыхание, слежение взглядом',need:'пузырьковая жидкость',d:'Дуйте пузыри, пусть ловит. Просите дуть на пузырь самому — тренирует дыхание.',t:'7 мин'},
+ {n:'Собери крупу',g:'мелкая моторика',need:'крупа, две мисочки, ложка',d:'Пересыпайте гречку ложкой из мисочки в мисочку (под присмотром!).',t:'10 мин'},
+ {n:'Гладим и называем',g:'тактильность, речь',need:'предметы разной фактуры',d:'Проведите ручкой по бархату, меху, шершавой губке. Называйте: «мягкий», «шершавый».',t:'5 мин'},
+ {n:'Покажи, как животное',g:'речь, подражание',need:'карточки животных',d:'«Как говорит корова? Муу!» Показывайте сами и просите повторить.',t:'7 мин'},
+ {n:'Магнитная рыбалка',g:'координация глаза-рука',need:'магнитная удочка',d:'Ловите рыбок магнитом, считайте пойманных.',t:'10 мин'},
+ {n:'Убираем игрушки в коробку',g:'порядок + моторика',need:'коробка, игрушки',d:'Превратите уборку в игру: «Брось мишку в коробку — попал!». Отличная привычка на будущее.',t:'7 мин'}];
+function showGames(){var picked=shuffle(GAMES).slice(0,3);document.getElementById('gamesList').innerHTML=picked.map(function(g){return'<div class="game"><b>'+esc(g.n)+'</b><div class="muted">🎯 '+esc(g.g)+' · ⏱ '+esc(g.t)+'</div><p style="margin:6px 0">Нужно: '+esc(g.need)+'</p>'+esc(g.d)+'</div>'}).join('')}
+
+/* ---------- настройки ---------- */
+function saveSettings(){S.name=document.getElementById('setName').value.trim();S.birth=document.getElementById('setBirth').value;save();document.getElementById('childInfo').textContent='для Екатерины · '+ageText();snack('Сохранено ✓')}
+function exportData(){var blob=new Blob([JSON.stringify(S)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='diary-backup-'+dkey(new Date())+'.json';a.click();snack('Копия скачана 💾')}
+function importData(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.entries)throw 0;S=d;if(!S.vaccines)S.vaccines={};save();initUI();snack('Копия загружена ✓')}catch(e){snack('Не похоже на файл копии')}};r.readAsText(f)}
+function wipeData(){if(!confirm('Точно удалить все записи? Действие необратимо.'))return;S={entries:{},vaccines:{},ownRecipes:[],measures:[],temps:[],symptoms:[],routine:JSON.parse(JSON.stringify(DEF_ROUTINE)),name:S.name,birth:S.birth};save();initUI();snack('Данные удалены')}
+
+/* ---------- старт ---------- */
+function initUI(){document.getElementById('setName').value=S.name||'Саша';document.getElementById('setBirth').value=S.birth||'2025-06-01';document.getElementById('childInfo').textContent='для Екатерины · '+ageText();renderDay();renderHealth()}
+window.addEventListener('load',function(){updNav();initUI()});
+</script>
+</body>
+</html>
